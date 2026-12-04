@@ -3,7 +3,7 @@ name = "xmip-core-event"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
-repository = "https://github.com/IlleNilsson/xmip-core-event"
+repository = "https://github.com/xmip-io/xmip-core-event"
 description = "The Xmip Event, its taxonomy, the one subscription rule, and the wire event that carries it between processes (ADR-0065)."
 
 [dependencies]
