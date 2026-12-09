@@ -24,7 +24,7 @@ pub struct Filter {
     pub types: Vec<String>,
     /// Outcomes; empty is every outcome.
     pub outcomes: Vec<Outcome>,
-    /// An Xmip URI the Event must have happened at or beneath; `None` is
+    /// A Xmip URI the Event must have happened at or beneath; `None` is
     /// everywhere.
     pub scope: Option<String>,
     /// The Party the Event must be about; `None` is any Party, or none.

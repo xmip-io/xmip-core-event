@@ -1,7 +1,7 @@
 //! The wire event against its specification's own examples, the JSON event
 //! format's three, and the two modes over a binding's rules: binary data
 //! byte for byte, a binding's prefix, matching and escaping used both
-//! ways, what is not one event refused, and an Xmip Event round-tripped in
+//! ways, what is not one event refused, and a Xmip Event round-tripped in
 //! both modes. Each protocol binding's own examples are its transport's
 //! (`tests/event_wire.rs` in the http, kafka and amqp transports).
 
@@ -318,7 +318,7 @@ fn an_xmip_event_rides_both_modes_whatever_the_rules_and_comes_back_itself() {
     assert_eq!(wire_event.kind, "se.xmip.send.failure");
     assert_eq!(wire_event.source, scope);
     assert_eq!(wire_event.subject.as_deref(), Some("billing east"));
-    assert_eq!(wire_event.event().expect("an Xmip Event"), event);
+    assert_eq!(wire_event.event().expect("a Xmip Event"), event);
 
     for (rules, binding) in BINDINGS.iter().enumerate() {
         for mode in [Mode::Structured, Mode::Binary] {

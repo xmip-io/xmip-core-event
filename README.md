@@ -4,7 +4,7 @@ The Event: what Xmip tells a Party has happened. Every completed Receive,
 Process and Send action produces one for every outcome — success, failure,
 rejection, waiting, pause, timeout, exhausted retries, dismissal — carrying
 its identity and type, when, the action and how it ended, where it happened
-as an Xmip URI, the Journey, Message and Stream it concerns, the Endpoint,
+as a Xmip URI, the Journey, Message and Stream it concerns, the Endpoint,
 the Module that acted and the Receive Location, Work Process or Send
 Location it acted at, the Party it is about, and diagnostics safe to hand
 outside. References, never payload copies.
