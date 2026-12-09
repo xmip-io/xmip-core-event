@@ -63,18 +63,23 @@ impl WireEvent {
     /// bytes declared JSON that are not.
     pub fn json_data(&self) -> Result<Option<Value>, EventError> {
         let declared = self.data_content_type.as_deref();
+        // Parsed from the data where it is held, never from a copy of it.
+        let parsed = |bytes: &[u8], media: &str| {
+            serde_json::from_slice::<Value>(bytes)
+                .map(Some)
+                .map_err(|error| {
+                    EventError::new(format!("data declared {media} that is not JSON: {error}"))
+                })
+        };
         match (&self.data, declared) {
             (Some(Data::Json(_)), Some(media)) if !is_json(media) => refused(format!(
                 "JSON data under a datacontenttype that is not JSON: {media}"
             )),
             (Some(Data::Json(value)), _) => Ok(Some(value.clone())),
-            (Some(data @ (Data::Text(_) | Data::Binary(_))), Some(media)) if is_json(media) => {
-                serde_json::from_slice(&data.bytes())
-                    .map(Some)
-                    .map_err(|error| {
-                        EventError::new(format!("data declared {media} that is not JSON: {error}"))
-                    })
+            (Some(Data::Text(text)), Some(media)) if is_json(media) => {
+                parsed(text.as_bytes(), media)
             }
+            (Some(Data::Binary(bytes)), Some(media)) if is_json(media) => parsed(bytes, media),
             _ => Ok(None),
         }
     }
@@ -92,9 +97,9 @@ impl WireEvent {
     /// [`Self::checked`] refuses.
     pub fn read_json(value: &Value) -> Result<Self, EventError> {
         let Value::Object(object) = value else {
-            return refused("an event that is not a JSON object".to_string());
+            return refused("an event that is not a JSON object");
         };
-        let mut attributes = Vec::new();
+        let mut attributes = Vec::with_capacity(object.len());
         let mut extensions = BTreeMap::new();
         for (name, value) in object {
             match (name.as_str(), value) {
@@ -117,19 +122,19 @@ impl WireEvent {
         }
         let data = match (object.get("data"), object.get("data_base64")) {
             (Some(Value::Null) | None, Some(Value::Null) | None) => None,
-            (Some(_), Some(_)) => return refused("data and data_base64 both".to_string()),
+            (Some(_), Some(_)) => return refused("data and data_base64 both"),
             (None, Some(Value::String(encoded))) => {
                 let bytes = base64::decode(encoded)
                     .map_err(|error| EventError::new(format!("data_base64: {error}")))?;
                 Some(Data::Binary(bytes))
             }
-            (None, Some(_)) => return refused("data_base64 that is not a string".to_string()),
+            (None, Some(_)) => return refused("data_base64 that is not a string"),
             (Some(value), None) if json_media(object.get("datacontenttype")) => {
                 Some(Data::Json(value.clone()))
             }
             (Some(Value::String(text)), None) => Some(Data::Text(text.clone())),
             (Some(_), None) => {
-                return refused("data that is not a string under a type that is not JSON".into());
+                return refused("data that is not a string under a type that is not JSON");
             }
         };
         let mut event = Self::from_attributes(attributes, data)?;
@@ -151,11 +156,21 @@ fn json_media(content_type: Option<&Value>) -> bool {
 /// Whether a media type is JSON.
 #[must_use]
 pub fn is_json(media: &str) -> bool {
-    let essence = media
-        .split(';')
-        .next()
-        .unwrap_or("")
+    let essence = essence(media);
+    let suffix = essence
+        .len()
+        .checked_sub("+json".len())
+        .and_then(|at| essence.as_bytes().get(at..));
+    essence.eq_ignore_ascii_case("application/json")
+        || suffix.is_some_and(|suffix| suffix.eq_ignore_ascii_case(b"+json"))
+}
+
+/// A media type's essence: its type and subtype, the parameters after `;`
+/// left off, compared without regard to case by whoever reads it (RFC 9110
+/// section 8.3.1). The one reading of it, for this file and `binding.rs`.
+pub(crate) fn essence(media: &str) -> &str {
+    media
+        .split_once(';')
+        .map_or(media, |(essence, _)| essence)
         .trim()
-        .to_ascii_lowercase();
-    essence == "application/json" || essence.ends_with("+json")
 }

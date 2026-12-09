@@ -10,6 +10,8 @@
 //! decides this again: the C boundary, the hub and the wire all ask
 //! [`Filter::matches`].
 
+use std::fmt::Write as _;
+
 use node::Scope;
 use serde_json::{Value, json};
 use xcore::PartyId;
@@ -85,20 +87,22 @@ impl Filter {
     /// the types it names, or every Event, then the outcomes and the Party
     /// where it names them. The scope is [`Self::reach`], said apart.
     #[must_use]
+    #[expect(
+        clippy::let_underscore_must_use,
+        reason = "writing into a String cannot fail"
+    )]
     pub fn said(&self) -> String {
         let mut said = if self.types.is_empty() {
-            "every Event".to_string()
+            String::from("every Event")
         } else {
             self.types.join(", ")
         };
-        if !self.outcomes.is_empty() {
-            let outcomes: Vec<&str> = self.outcomes.iter().map(|outcome| outcome.word()).collect();
-            said.push_str(" ending ");
-            said.push_str(&outcomes.join(", "));
+        for (place, outcome) in self.outcomes.iter().enumerate() {
+            said.push_str(if place == 0 { " ending " } else { ", " });
+            said.push_str(outcome.word());
         }
         if let Some(party) = self.party {
-            said.push_str(" about ");
-            said.push_str(&party.to_string());
+            let _ = write!(said, " about {party}");
         }
         said
     }
@@ -147,7 +151,11 @@ impl Filter {
             .map(|word| Outcome::named(word).ok_or_else(|| refused("outcome")))
             .collect::<Result<_, _>>()?;
         let party = optional("party")?
-            .map(|party| party.parse::<PartyId>().map_err(|_| refused("party")))
+            .map(|party| {
+                party.parse::<PartyId>().map_err(|error| {
+                    EventError::new(format!("a filter whose party is not one: {error}"))
+                })
+            })
             .transpose()?;
         Ok(Self {
             types: texts("types")?.into_iter().map(str::to_string).collect(),
@@ -190,7 +198,6 @@ mod tests {
         assert!(!filter.matches(&sent(Outcome::Success)), "type and outcome");
         assert!(
             !filter
-                .clone()
                 .about(PartyId::new(8))
                 .matches(&sent(Outcome::Failure)),
             "a Party that is not the one asked for"

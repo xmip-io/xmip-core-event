@@ -4,6 +4,10 @@
 //! ways, what is not one event refused, and a Xmip Event round-tripped in
 //! both modes. Each protocol binding's own examples are its transport's
 //! (`tests/event_wire.rs` in the http, kafka and amqp transports).
+#![expect(
+    clippy::expect_used,
+    reason = "a test's helper: a failed expect is the test failing"
+)]
 
 use std::borrow::Cow;
 

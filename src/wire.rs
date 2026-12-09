@@ -41,7 +41,7 @@ pub const CONTEXT: [&str; 8] = [
 /// `data_base64` — is [`Data::Binary`] and stays bytes (ADR-0038, the
 /// 2026-09-26 amendment); [`Data::Json`] and [`Data::Text`] are what the
 /// JSON format's `data` member holds, or what a writer built.
-#[derive(Clone, Debug, PartialEq)]
+#[derive(Clone, Debug, Eq, PartialEq)]
 pub enum Data {
     Json(Value),
     Text(String),
@@ -70,7 +70,7 @@ pub enum Extension {
 }
 
 /// One `WireEvent`.
-#[derive(Clone, Debug, PartialEq)]
+#[derive(Clone, Debug, Eq, PartialEq)]
 pub struct WireEvent {
     pub id: String,
     pub source: String,
@@ -174,7 +174,7 @@ impl WireEvent {
         match version {
             Some(SPEC_VERSION) => {}
             Some(other) => return refused(format!("specversion {other} is not 1.0")),
-            None => return refused("an event with no specversion".to_string()),
+            None => return refused("an event with no specversion"),
         }
         for (name, value) in [
             ("id", &self.id),
@@ -314,7 +314,7 @@ fn attribute_name(name: &str) -> bool {
             .all(|byte| byte.is_ascii_lowercase() || byte.is_ascii_digit())
 }
 
-/// A refusal saying `said`.
-pub(crate) fn refused<T>(said: String) -> Result<T, EventError> {
+/// A refusal saying `said`, kept whole in the error.
+pub(crate) fn refused<T>(said: impl Into<String>) -> Result<T, EventError> {
     Err(EventError::new(said))
 }
