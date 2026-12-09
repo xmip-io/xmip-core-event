@@ -9,7 +9,7 @@
 //! `specversion`, a missing or empty required attribute, an extension name
 //! outside `a-z0-9`. The JSON event format is `json_format.rs`'s; the two
 //! modes a protocol carries one in are `binding.rs`'s, over the rules of
-//! the protocol's binding, which are its transport's; what an Xmip Event
+//! the protocol's binding, which are its transport's; what a Xmip Event
 //! becomes is [`WireEvent::from_event`]'s; what a transport implements to
 //! carry one to a Party is [`Wire`].
 
@@ -196,7 +196,7 @@ impl WireEvent {
         Ok(self)
     }
 
-    /// An Xmip Event as a `WireEvent`: the scope is the source, the
+    /// A Xmip Event as a `WireEvent`: the scope is the source, the
     /// Artifact the subject, the time to the nanosecond, the rest as `xmip`
     /// extensions, and the diagnostics as JSON data.
     #[must_use]

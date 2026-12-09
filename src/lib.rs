@@ -48,7 +48,7 @@ pub const TYPE_PREFIX: &str = "se.xmip.";
 /// One Event: what Xmip tells a Party happened.
 ///
 /// It carries its identity and type, when, the action and how it ended,
-/// where it happened as an Xmip URI, the Journey, Message and Stream it
+/// where it happened as a Xmip URI, the Journey, Message and Stream it
 /// concerns, the Endpoint, Module and Artifact, the Party it is about, and
 /// diagnostics safe to hand outside. **References, never payload copies**:
 /// a large Message or a Transfer is named by its identifiers and nothing of
@@ -64,7 +64,7 @@ pub struct Event {
     /// The action that completed: a stage of the message path.
     pub action: Stage,
     pub outcome: Outcome,
-    /// Where it happened: an Xmip URI in the one scope tree (ADR-0027).
+    /// Where it happened: a Xmip URI in the one scope tree (ADR-0027).
     pub scope: String,
     pub journey: Option<JourneyId>,
     pub message: Option<MessageId>,
