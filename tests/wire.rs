@@ -302,7 +302,7 @@ fn a_message_without_specversion_or_a_batch_is_no_wire_event() {
 #[test]
 fn an_xmip_event_rides_both_modes_whatever_the_rules_and_comes_back_itself() {
     let scope = format!(
-        "{}/send/billing",
+        "{}/SendPort/billing",
         configure::fixture::test_cluster().node_scope(0)
     );
     let event = Event::completed(Stage::Send, Outcome::Failure, scope.as_str())

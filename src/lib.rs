@@ -193,7 +193,7 @@ mod tests {
     #[test]
     fn an_event_carries_references_never_content() {
         let scope = format!(
-            "{}/send/b",
+            "{}/SendPort/b",
             configure::fixture::test_cluster().node_scope(0)
         );
         let event = Event::completed(Stage::Send, Outcome::Failure, scope)

@@ -169,8 +169,12 @@ mod tests {
     }
 
     fn sent(outcome: Outcome) -> Event {
-        Event::completed(Stage::Send, outcome, format!("{}/send/billing", node(0)))
-            .about(PartyId::new(7))
+        Event::completed(
+            Stage::Send,
+            outcome,
+            format!("{}/SendPort/billing", node(0)),
+        )
+        .about(PartyId::new(7))
     }
 
     #[test]
@@ -207,7 +211,7 @@ mod tests {
         assert!(!Filter::everything().beneath(node(1)).matches(&event));
         assert!(
             !Filter::everything()
-                .beneath(format!("{}/send/billing/x", node(0)))
+                .beneath(format!("{}/SendPort/billing/x", node(0)))
                 .matches(&event),
             "never above"
         );
