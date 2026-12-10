@@ -25,7 +25,7 @@ use std::borrow::Cow;
 use serde_json::Value;
 
 use crate::EventError;
-use crate::json_format::{JSON_BATCH_FORMAT, JSON_FORMAT};
+use crate::json_format::{JSON_BATCH_FORMAT, JSON_FORMAT, essence};
 use crate::wire::{Data, WireEvent};
 
 /// The content type a structured event travels under.
@@ -125,25 +125,25 @@ pub trait Rules {
     /// and what `WireEvent::checked` refuses.
     fn read(&self, carried: &Carried) -> Result<WireEvent, EventError> {
         let media = carried.content_type.as_deref().unwrap_or("");
-        let essence = media
-            .split(';')
-            .next()
-            .unwrap_or("")
-            .trim()
-            .to_ascii_lowercase();
-        if essence == JSON_BATCH_FORMAT {
+        let essence = essence(media);
+        if essence.eq_ignore_ascii_case(JSON_BATCH_FORMAT) {
             return Err(EventError::new("a batch of events, where one was expected"));
         }
-        if essence == JSON_FORMAT {
+        if essence.eq_ignore_ascii_case(JSON_FORMAT) {
             let value: Value = serde_json::from_slice(&carried.body).map_err(json_error)?;
             return WireEvent::read_json(&value);
         }
-        if essence.starts_with("application/cloudevents") {
+        let format = "application/cloudevents";
+        if essence
+            .as_bytes()
+            .get(..format.len())
+            .is_some_and(|head| head.eq_ignore_ascii_case(format.as_bytes()))
+        {
             return Err(EventError::new(format!(
                 "an event format this does not read: {media}"
             )));
         }
-        let mut attributes = Vec::new();
+        let mut attributes = Vec::with_capacity(carried.headers.len() + 1);
         for (name, value) in &carried.headers {
             if let Some(attribute) = self.attribute(name) {
                 let value = self.unescaped(value)?.into_owned();
@@ -162,7 +162,11 @@ pub trait Rules {
     }
 }
 
-#[allow(clippy::needless_pass_by_value)]
+/// A body that is not JSON, its cause in the words.
+#[expect(
+    clippy::needless_pass_by_value,
+    reason = "map_err hands it the error by value"
+)]
 fn json_error(error: serde_json::Error) -> EventError {
     EventError::new(format!("JSON: {error}"))
 }
