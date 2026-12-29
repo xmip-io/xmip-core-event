@@ -114,7 +114,7 @@ fn the_json_format_example_with_json_data_treats_null_as_absent() {
         "comexampleextension1" : "value",
         "comexampleothervalue" : 5,
         "unsetextension": null,
-        "datacontenttype" : "application/json",
+        "datacontenttype" : codec::mime::JSON,
         "data" : { "appinfoA" : "abc", "appinfoB" : 123, "appinfoC" : true }
     }));
 
@@ -137,7 +137,7 @@ fn the_json_format_example_with_text_data_keeps_it_text() {
         "source" : "/mycontext",
         "id" : "B234-1234-1234",
         "time" : "2018-04-05T17:31:00Z",
-        "datacontenttype" : "text/xml",
+        "datacontenttype" : codec::mime::TEXT_XML,
         "data" : "<much wow=\"xml\"/>"
     }));
 
@@ -166,7 +166,7 @@ fn the_json_format_writes_json_as_json_and_everything_else_as_bytes() {
 
     for media in [
         Some("text/plain; charset=utf-8"),
-        Some("application/avro"),
+        Some(codec::mime::AVRO),
         None,
     ] {
         event.data_content_type = media.map(str::to_string);
@@ -177,11 +177,11 @@ fn the_json_format_writes_json_as_json_and_everything_else_as_bytes() {
         assert_eq!(read(&written), event, "{media:?} byte-exact");
     }
 
-    event.data_content_type = Some("application/json".to_string());
+    event.data_content_type = Some(codec::mime::JSON.to_string());
     event.data = Some(Data::Binary(b"not json".to_vec()));
     let refused = event.json().expect_err("declared JSON, is not");
     assert!(refused.to_string().contains("not JSON"), "{refused}");
-    event.data_content_type = Some("text/xml".to_string());
+    event.data_content_type = Some(codec::mime::TEXT_XML.to_string());
     event.data = Some(Data::Json(json!({"a": 1})));
     assert!(
         event.json().is_err(),
@@ -195,7 +195,7 @@ fn the_json_format_writes_json_as_json_and_everything_else_as_bytes() {
 fn data_under_a_type_that_is_not_json_must_be_a_string() {
     let refused = WireEvent::read_json(&json!({
         "specversion": "1.0", "type": "t", "source": "/s", "id": "1",
-        "datacontenttype": "text/plain", "data": {"a": 1}
+        "datacontenttype": codec::mime::PLAIN_TEXT, "data": {"a": 1}
     }));
     assert!(refused.is_err());
 }
@@ -206,8 +206,8 @@ fn data_under_a_type_that_is_not_json_must_be_a_string() {
 fn binary_mode_data_round_trips_byte_exact_whatever_the_rules() {
     let bodies: [(&str, &[u8]); 3] = [
         ("text/plain; charset=utf-8", &[b'a', 0xc3, 0x28, b'z']),
-        ("application/json", b"{ \"a\" : 1 ,}"),
-        ("application/octet-stream", &[0, 0xff, 0xfe, 0x80]),
+        (codec::mime::JSON, b"{ \"a\" : 1 ,}"),
+        (codec::mime::OCTET_STREAM, &[0, 0xff, 0xfe, 0x80]),
     ];
     for (rules, binding) in BINDINGS.iter().enumerate() {
         for (media, body) in bodies {
@@ -290,7 +290,7 @@ fn what_the_specification_refuses_is_refused() {
 #[test]
 fn a_message_without_specversion_or_a_batch_is_no_wire_event() {
     let carried = Carried {
-        content_type: Some("text/plain".to_string()),
+        content_type: Some(codec::mime::PLAIN_TEXT.to_string()),
         headers: vec![("ev-id".to_string(), "1".to_string())],
         body: b"hello".to_vec(),
     };

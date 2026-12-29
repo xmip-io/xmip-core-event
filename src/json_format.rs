@@ -161,7 +161,7 @@ pub fn is_json(media: &str) -> bool {
         .len()
         .checked_sub("+json".len())
         .and_then(|at| essence.as_bytes().get(at..));
-    essence.eq_ignore_ascii_case("application/json")
+    essence.eq_ignore_ascii_case(codec::mime::JSON)
         || suffix.is_some_and(|suffix| suffix.eq_ignore_ascii_case(b"+json"))
 }
 

@@ -228,7 +228,7 @@ impl WireEvent {
             }
         }
         if !event.diagnostics.is_empty() {
-            wire_event.data_content_type = Some("application/json".to_string());
+            wire_event.data_content_type = Some(codec::mime::JSON.to_string());
             let object: Map<String, Value> = event
                 .diagnostics
                 .iter()
