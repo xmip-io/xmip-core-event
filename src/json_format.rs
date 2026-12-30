@@ -11,6 +11,7 @@
 use std::collections::BTreeMap;
 
 use codec::base64;
+use codec::mime::is_json;
 use serde_json::{Map, Value};
 
 use crate::EventError;
@@ -151,26 +152,4 @@ fn json_media(content_type: Option<&Value>) -> bool {
         Some(Value::String(media)) => is_json(media),
         Some(_) => false,
     }
-}
-
-/// Whether a media type is JSON.
-#[must_use]
-pub fn is_json(media: &str) -> bool {
-    let essence = essence(media);
-    let suffix = essence
-        .len()
-        .checked_sub("+json".len())
-        .and_then(|at| essence.as_bytes().get(at..));
-    essence.eq_ignore_ascii_case(codec::mime::JSON)
-        || suffix.is_some_and(|suffix| suffix.eq_ignore_ascii_case(b"+json"))
-}
-
-/// A media type's essence: its type and subtype, the parameters after `;`
-/// left off, compared without regard to case by whoever reads it (RFC 9110
-/// section 8.3.1). The one reading of it, for this file and `binding.rs`.
-pub(crate) fn essence(media: &str) -> &str {
-    media
-        .split_once(';')
-        .map_or(media, |(essence, _)| essence)
-        .trim()
 }

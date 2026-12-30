@@ -25,7 +25,7 @@ use std::borrow::Cow;
 use serde_json::Value;
 
 use crate::EventError;
-use crate::json_format::{JSON_BATCH_FORMAT, JSON_FORMAT, essence};
+use crate::json_format::{JSON_BATCH_FORMAT, JSON_FORMAT};
 use crate::wire::{Data, WireEvent};
 
 /// The content type a structured event travels under.
@@ -125,7 +125,7 @@ pub trait Rules {
     /// and what `WireEvent::checked` refuses.
     fn read(&self, carried: &Carried) -> Result<WireEvent, EventError> {
         let media = carried.content_type.as_deref().unwrap_or("");
-        let essence = essence(media);
+        let essence = codec::mime::essence(media);
         if essence.eq_ignore_ascii_case(JSON_BATCH_FORMAT) {
             return Err(EventError::new("a batch of events, where one was expected"));
         }
