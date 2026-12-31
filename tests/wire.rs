@@ -13,7 +13,7 @@ use std::borrow::Cow;
 
 use node::Stage;
 use serde_json::{Value, json};
-use xcore::{JourneyId, MessageId, PartyId};
+use xcore::{PartyId, XmipJourneyId, XmipMessageId};
 use xmip_core_event::binding::{Carried, Mode, Rules, STRUCTURED};
 use xmip_core_event::json_format::JSON_FORMAT;
 use xmip_core_event::outcome::Outcome;
@@ -310,8 +310,8 @@ fn an_xmip_event_rides_both_modes_whatever_the_rules_and_comes_back_itself() {
         configure::fixture::test_cluster().node_scope(0)
     );
     let event = Event::completed(Stage::Send, Outcome::Failure, scope.as_str())
-        .in_journey(JourneyId::new(11))
-        .of_message(MessageId::new(12))
+        .in_journey(XmipJourneyId::new(11))
+        .of_message(XmipMessageId::new(12))
         .at_endpoint("https://billing.example/in")
         .by_module("xmip-core-transport-http")
         .on_artifact("billing east")

@@ -272,9 +272,9 @@ impl WireEvent {
             event.time_unix_nanos = read_rfc3339(time)
                 .ok_or_else(|| EventError::new(format!("a time that is not RFC 3339: {time}")))?;
         }
-        event.journey = uuid("xmipjourney")?.map(xcore::JourneyId::new);
-        event.message = uuid("xmipmessage")?.map(xcore::MessageId::new);
-        event.stream = uuid("xmipstream")?.map(xcore::StreamId::new);
+        event.journey = uuid("xmipjourney")?.map(xcore::XmipJourneyId::new);
+        event.message = uuid("xmipmessage")?.map(xcore::XmipMessageId::new);
+        event.stream = uuid("xmipstream")?.map(xcore::XmipStreamId::new);
         event.party = uuid("xmipparty")?.map(PartyId::new);
         event.endpoint = text("xmipendpoint").map(str::to_string);
         event.module = text("xmipmodule").map(str::to_string);

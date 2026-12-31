@@ -33,8 +33,8 @@ use std::collections::BTreeMap;
 
 use node::Stage;
 use xcore::{
-    Clock, EventId, IdGenerator, JourneyId, MessageId, PartyId, StreamId, SystemClock,
-    UuidV7Generator,
+    Clock, EventId, IdGenerator, PartyId, SystemClock, UuidV7Generator, XmipJourneyId,
+    XmipMessageId, XmipStreamId,
 };
 
 use crate::outcome::Outcome;
@@ -66,9 +66,9 @@ pub struct Event {
     pub outcome: Outcome,
     /// Where it happened: a Xmip URI in the one scope tree (ADR-0027).
     pub scope: String,
-    pub journey: Option<JourneyId>,
-    pub message: Option<MessageId>,
-    pub stream: Option<StreamId>,
+    pub journey: Option<XmipJourneyId>,
+    pub message: Option<XmipMessageId>,
+    pub stream: Option<XmipStreamId>,
     /// The Endpoint it concerned, by name.
     pub endpoint: Option<String>,
     /// The Module that acted, by name.
@@ -122,19 +122,19 @@ impl Event {
     }
 
     #[must_use]
-    pub const fn in_journey(mut self, journey: JourneyId) -> Self {
+    pub const fn in_journey(mut self, journey: XmipJourneyId) -> Self {
         self.journey = Some(journey);
         self
     }
 
     #[must_use]
-    pub const fn of_message(mut self, message: MessageId) -> Self {
+    pub const fn of_message(mut self, message: XmipMessageId) -> Self {
         self.message = Some(message);
         self
     }
 
     #[must_use]
-    pub const fn of_stream(mut self, stream: StreamId) -> Self {
+    pub const fn of_stream(mut self, stream: XmipStreamId) -> Self {
         self.stream = Some(stream);
         self
     }
@@ -197,16 +197,16 @@ mod tests {
             configure::fixture::test_cluster().node_scope(0)
         );
         let event = Event::completed(Stage::Send, Outcome::Failure, scope)
-            .in_journey(JourneyId::new(1))
-            .of_message(MessageId::new(2))
-            .of_stream(StreamId::new(3))
+            .in_journey(XmipJourneyId::new(1))
+            .of_message(XmipMessageId::new(2))
+            .of_stream(XmipStreamId::new(3))
             .at_endpoint("https://billing.example/in")
             .by_module("xmip-core-transport-http")
             .on_artifact("billing")
             .about(PartyId::new(4))
             .saying("status", "503");
 
-        assert_eq!(event.journey, Some(JourneyId::new(1)));
+        assert_eq!(event.journey, Some(XmipJourneyId::new(1)));
         assert_eq!(event.party, Some(PartyId::new(4)));
         assert_eq!(event.diagnostics["status"], "503");
         assert_eq!(
